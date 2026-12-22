@@ -1,0 +1,9 @@
+Package: com.tot.msgsender15
+Name: MsgSender (iOS 15 rootless)
+Version: 2.2.1
+Architecture: iphoneos-arm64
+Description: iOS 15 rootless SMS/iMessage forwarding via database vnode events. No polling or tweak injection required. Durable event queue and versioned companion app.
+Maintainer: ToT
+Author: ToT
+Section: Tweaks
+Depends: firmware (>= 15.0)

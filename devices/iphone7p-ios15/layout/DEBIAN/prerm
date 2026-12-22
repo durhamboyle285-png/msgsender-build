@@ -1,0 +1,13 @@
+#!/bin/sh
+JBROOT=/var/jb
+[ -d "$JBROOT" ] || exit 0
+PATH="$JBROOT/usr/bin:$JBROOT/usr/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH
+launchctl unload "$JBROOT/Library/LaunchDaemons/com.msgsender.events.plist" 2>/dev/null || true
+launchctl remove com.msgsender.events 2>/dev/null || true
+killall msgsender-events 2>/dev/null || true
+launchctl unload "$JBROOT/Library/LaunchDaemons/com.msgsender.daemon.plist" 2>/dev/null || true
+launchctl remove com.msgsender.daemon 2>/dev/null || true
+killall msgsenderd 2>/dev/null || true
+killall MsgSenderApp 2>/dev/null || true
+exit 0

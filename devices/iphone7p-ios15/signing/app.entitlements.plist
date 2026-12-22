@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.private.security.storage.Messages</key>
+	<true/>
+	<!-- 和 rootful 一样：deb 装的 App 默认会被分到独立容器，读不到 /var/mobile 下的
+	     sms.db、配置 plist 和日志。 -->
+	<key>platform-application</key>
+	<true/>
+	<!-- rootless 必须额外声明 no-sandbox：Dopamine 下只有带这条的进程才看得见
+	     /var/mobile/Library 这些共享目录，否则 open() 直接 errno 13。 -->
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>com.apple.private.skip-library-validation</key>
+	<true/>
+	<key>get-task-allow</key>
+	<true/>
+	<!-- 自签 bundle 在 CommCenter 里没有「无线局域网数据使用」策略记录，进程能待在本网段
+	     却出不去公网（errno 65 / -1009）；data-allowed-write 才有资格自己补这条记录。 -->
+	<key>com.apple.CommCenter.fine-grained</key>
+	<array>
+		<string>spi</string>
+		<string>data-usage</string>
+		<string>data-allowed</string>
+		<string>data-allowed-write</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,7 @@
+#!/bin/sh
+launchctl unload /Library/LaunchDaemons/com.msgsender.events.plist 2>/dev/null || true
+launchctl remove com.msgsender.events 2>/dev/null || true
+killall msgsender-events 2>/dev/null || true
+launchctl unload /Library/LaunchDaemons/com.msgsender.daemon.plist 2>/dev/null || true
+killall msgsenderd 2>/dev/null || true
+exit 0

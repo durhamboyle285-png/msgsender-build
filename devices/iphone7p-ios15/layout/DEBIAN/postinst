@@ -1,0 +1,24 @@
+#!/bin/sh
+JBROOT=/var/jb
+[ -d "$JBROOT" ] || exit 1
+PATH="$JBROOT/usr/bin:$JBROOT/usr/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH
+OLD="$JBROOT/Library/LaunchDaemons/com.msgsender.daemon.plist"
+NEW="$JBROOT/Library/LaunchDaemons/com.msgsender.events.plist"
+launchctl unload "$NEW" 2>/dev/null || true
+launchctl unload -w "$OLD" 2>/dev/null || true
+launchctl remove com.msgsender.daemon 2>/dev/null || true
+killall msgsenderd 2>/dev/null || true
+killall MobileSMS 2>/dev/null || true
+killall MsgSenderApp 2>/dev/null || true
+rm -f "$OLD" "$JBROOT/usr/bin/msgsenderd"
+rm -f "$JBROOT/Library/MobileSubstrate/DynamicLibraries/MsgSender.dylib" "$JBROOT/Library/MobileSubstrate/DynamicLibraries/MsgSender.plist"
+mkdir -p /var/mobile/Library/Caches/MsgSender /var/mobile/Library/Logs
+chown -R mobile:mobile /var/mobile/Library/Caches/MsgSender
+touch /var/mobile/Library/Logs/MsgSender.log /var/mobile/Library/Logs/MsgSenderEvents.out /var/mobile/Library/Logs/MsgSenderEvents.err
+chown mobile:mobile /var/mobile/Library/Logs/MsgSender.log /var/mobile/Library/Logs/MsgSenderEvents.out /var/mobile/Library/Logs/MsgSenderEvents.err
+chmod 755 "$JBROOT/usr/bin/msgsender-events" "$JBROOT/Applications/MsgSender.app/MsgSenderApp"
+chmod 644 "$NEW"
+launchctl load -w "$NEW"
+uicache -p "$JBROOT/Applications/MsgSender.app" 2>/dev/null || true
+exit 0

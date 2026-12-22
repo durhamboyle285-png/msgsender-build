@@ -1,0 +1,23 @@
+#!/bin/sh
+# Retire obsolete polling/hook hosts before starting the sole iOS12 event service.
+launchctl unload /Library/LaunchDaemons/com.msgsender.events.plist 2>/dev/null || true
+launchctl unload -w /Library/LaunchDaemons/com.msgsender.daemon.plist 2>/dev/null || true
+launchctl remove com.msgsender.daemon 2>/dev/null || true
+killall msgsenderd 2>/dev/null || true
+killall MobileSMS 2>/dev/null || true
+killall Preferences 2>/dev/null || true
+killall MsgSenderApp 2>/dev/null || true
+rm -f /Library/LaunchDaemons/com.msgsender.daemon.plist
+rm -f /Library/MobileSubstrate/DynamicLibraries/MsgSender.dylib /Library/MobileSubstrate/DynamicLibraries/MsgSender.plist
+mkdir -p /var/mobile/Library/Caches/MsgSender /var/mobile/Library/Logs
+chown -R mobile:mobile /var/mobile/Library/Caches/MsgSender
+touch /var/mobile/Library/Logs/MsgSender.log /var/mobile/Library/Logs/MsgSenderEvents.out /var/mobile/Library/Logs/MsgSenderEvents.err
+chown mobile:mobile /var/mobile/Library/Logs/MsgSender.log /var/mobile/Library/Logs/MsgSenderEvents.out /var/mobile/Library/Logs/MsgSenderEvents.err
+chmod 755 /usr/bin/msgsender-events
+chmod 644 /Library/LaunchDaemons/com.msgsender.events.plist
+launchctl load -w /Library/LaunchDaemons/com.msgsender.events.plist
+if [ -d /Applications/MsgSender.app ]; then
+    chmod 755 /Applications/MsgSender.app/MsgSenderApp
+    /usr/bin/uicache -p /Applications/MsgSender.app 2>/dev/null || true
+fi
+exit 0

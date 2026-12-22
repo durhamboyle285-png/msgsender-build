@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- deb 装的 App 默认会被分到独立容器里，读不到 /var/mobile 下的 sms.db、
+	     配置 plist 和日志。platform-application 让 iOS 把它当系统自带 App 对待，
+	     沙盒以 mobile 用户的正常权限运行（和 MobileSMS 里的插件看到同一套文件）。 -->
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.skip-library-validation</key>
+	<true/>
+	<key>get-task-allow</key>
+	<true/>
+	<!-- 自签的 bundle 在 CommCenter 里没有「无线局域网数据使用」策略记录，
+	     进程会被允许待在本网段却出不去公网（errno 65 / -1009）。
+	     fine-grained 里的 data-allowed-write 才有资格自己补这条记录。 -->
+	<key>com.apple.CommCenter.fine-grained</key>
+	<array>
+		<string>spi</string>
+		<string>data-usage</string>
+		<string>data-allowed</string>
+		<string>data-allowed-write</string>
+	</array>
+</dict>
+</plist>
