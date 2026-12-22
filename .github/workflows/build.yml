@@ -13,8 +13,8 @@ jobs:
       - name: Setup Theos
         uses: Randomblock1/theos-action@v1
         with:
-          theos-dir: theos
-
+            theos-dir: ${{ github.workspace }}/theos
+            
       - name: Build rootless deb (no device needed)
         working-directory: devices/iphone7p-ios15
         env:
