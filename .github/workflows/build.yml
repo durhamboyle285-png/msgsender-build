@@ -1,0 +1,31 @@
+name: Build MsgSender rootless deb
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        uses: Randomblock1/theos-action@v1
+        with:
+          theos-dir: theos
+
+      - name: Build rootless deb (no device needed)
+        working-directory: devices/iphone7p-ios15
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          chmod +x build_and_push_7p.sh
+          bash build_and_push_7p.sh --package-only
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: msgsender-rootless-deb
+          path: devices/iphone7p-ios15/packages/*.deb
+          retention-days: 90
